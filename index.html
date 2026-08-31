@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>粵語聆聽選擇題測驗 (Cantonese Listening Quiz)</title>
+    <style>
+        :root {
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --text-muted: #64748b;
+            --primary: #2563eb;
+            --success: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Traditional Noto Sans HK", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 24px 16px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .quiz-container {
+            width: 100%;
+            max-width: 680px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .controls-bar {
+            background: var(--card-bg);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .score-board {
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        /* Banner styles matching uploaded image colors */
+        .q-header {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .q1 .q-header { background-color: #eab308; } /* Yellow */
+        .q2 .q-header { background-color: #3b82f6; } /* Blue */
+        .q3 .q-header { background-color: #10b981; } /* Green */
+        .q4 .q-header { background-color: #f97316; } /* Orange */
+
+        .q-num {
+            font-size: 18px;
+            background: rgba(255,255,255,0.25);
+            padding: 2px 12px;
+            border-radius: 20px;
+        }
+
+        .btn-audio {
+            background: #ffffff;
+            color: var(--text-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: background 0.2s;
+        }
+
+        .btn-audio:hover {
+            background: #f8fafc;
+        }
+
+        .q-body {
+            padding: 20px;
+        }
+
+        .q-prompt {
+            font-size: 15px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .option-btn {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+            transform: translateY(-2px);
+        }
+
+        .option-btn.correct {
+            background-color: #d1fae5 !important;
+            border-color: var(--success) !important;
+            color: #065f46 !important;
+        }
+
+        .option-btn.incorrect {
+            background-color: #fee2e2 !important;
+            border-color: var(--danger) !important;
+            color: #991b1b !important;
+        }
+
+        .feedback-text {
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            min-height: 20px;
+        }
+
+        .feedback-text.correct { color: var(--success); }
+        .feedback-text.incorrect { color: var(--danger); }
+
+        .btn-reset {
+            background: var(--text-color);
+            color: #ffffff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        @media (max-width: 480px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="header">
+        <h1>粵語聽力選擇題測驗</h1>
+        <p>點擊「聆聽讀音」按鈕，聽取讀音後選出正確的詞語。</p>
+    </div>
+
+    <div class="controls-bar">
+        <div class="score-board">得分：<span id="scoreText">0</span> / 4</div>
+        <button class="btn-reset" onclick="resetQuiz()">重新測驗</button>
+    </div>
+
+    <!-- Q1 -->
+    <div class="question-card q1" id="card-1">
+        <div class="q-header">
+            <span class="q-num">01</span>
+            <button class="btn-audio" onclick="playAudio(1)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                聆聽讀音 (讀3次)
+            </button>
+        </div>
+        <div class="q-body">
+            <div class="q-prompt">請選擇你聽到的詞語：</div>
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer(1, '幫助', this)">幫助</button>
+                <button class="option-btn" onclick="checkAnswer(1, '幫忙', this)">幫忙</button>
+            </div>
+            <div class="feedback-text" id="feedback-1"></div>
+        </div>
+    </div>
+
+    <!-- Q2 -->
+    <div class="question-card q2" id="card-2">
+        <div class="q-header">
+            <span class="q-num">02</span>
+            <button class="btn-audio" onclick="playAudio(2)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                聆聽讀音 (讀3次)
+            </button>
+        </div>
+        <div class="q-body">
+            <div class="q-prompt">請選擇你聽到的詞語：</div>
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer(2, '指令', this)">指令</button>
+                <button class="option-btn" onclick="checkAnswer(2, '指定', this)">指定</button>
+            </div>
+            <div class="feedback-text" id="feedback-2"></div>
+        </div>
+    </div>
+
+    <!-- Q3 -->
+    <div class="question-card q3" id="card-3">
+        <div class="q-header">
+            <span class="q-num">03</span>
+            <button class="btn-audio" onclick="playAudio(3)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                聆聽讀音 (讀3次)
+            </button>
+        </div>
+        <div class="q-body">
+            <div class="q-prompt">請選擇你聽到的詞語：</div>
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer(3, '相信', this)">相信</button>
+                <button class="option-btn" onclick="checkAnswer(3, '相處', this)">相處</button>
+            </div>
+            <div class="feedback-text" id="feedback-3"></div>
+        </div>
+    </div>
+
+    <!-- Q4 -->
+    <div class="question-card q4" id="card-4">
+        <div class="q-header">
+            <span class="q-num">04</span>
+            <button class="btn-audio" onclick="playAudio(4)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
+                聆聽讀音 (讀3次)
+            </button>
+        </div>
+        <div class="q-body">
+            <div class="q-prompt">請選擇你聽到的詞語：</div>
+            <div class="options-grid">
+                <button class="option-btn" onclick="checkAnswer(4, '確定', this)">確定</button>
+                <button class="option-btn" onclick="checkAnswer(4, '肯定', this)">肯定</button>
+            </div>
+            <div class="feedback-text" id="feedback-4"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questionsData = {
+        1: { targetWord: '幫助', promptText: '第一題：幫助' },
+        2: { targetWord: '指令', promptText: '第二題：指令' },
+        3: { targetWord: '相處', promptText: '第三題：相處' },
+        4: { targetWord: '肯定', promptText: '第四題：肯定' }
+    };
+
+    let score = 0;
+    let answered = { 1: false, 2: false, 3: false, 4: false };
+
+    function getCantoneseVoice() {
+        const voices = speechSynthesis.getVoices();
+        return voices.find(v => v.lang.includes('zh-HK') || v.lang.includes('yue')) || voices.find(v => v.lang.includes('zh'));
+    }
+
+    function speakWord(text) {
+        return new Promise((resolve) => {
+            const utterance = new SpeechSynthesisUtterance(text);
+            const cantoneseVoice = getCantoneseVoice();
+            if (cantoneseVoice) utterance.voice = cantoneseVoice;
+            utterance.lang = 'zh-HK';
+            utterance.rate = 0.95;
+            utterance.onend = resolve;
+            utterance.onerror = resolve;
+            speechSynthesis.speak(utterance);
+        });
+    }
+
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function playAudio(qId) {
+        speechSynthesis.cancel();
+        const data = questionsData[qId];
+        
+        // Read 3 times: 1st with question title, 2nd & 3rd target word only (1.5s interval)
+        await speakWord(data.promptText);
+        await sleep(1500);
+        await speakWord(data.targetWord);
+        await sleep(1500);
+        await speakWord(data.targetWord);
+    }
+
+    function checkAnswer(qId, selectedWord, btnElem) {
+        if (answered[qId]) return; // prevent re-answering
+        answered[qId] = true;
+
+        const correctWord = questionsData[qId].targetWord;
+        const feedbackElem = document.getElementById(`feedback-${qId}`);
+        const cardElem = document.getElementById(`card-${qId}`);
+        const options = cardElem.querySelectorAll('.option-btn');
+
+        options.forEach(btn => btn.disabled = true);
+
+        if (selectedWord === correctWord) {
+            btnElem.classList.add('correct');
+            feedbackElem.textContent = '✓ 正確！答對了。';
+            feedbackElem.className = 'feedback-text correct';
+            score += 1;
+            document.getElementById('scoreText').textContent = score;
+        } else {
+            btnElem.classList.add('incorrect');
+            options.forEach(btn => {
+                if (btn.textContent.trim() === correctWord) {
+                    btn.classList.add('correct');
+                }
+            });
+            feedbackElem.textContent = `✗ 錯誤，正確答案是「${correctWord}」。`;
+            feedbackElem.className = 'feedback-text incorrect';
+        }
+    }
+
+    function resetQuiz() {
+        speechSynthesis.cancel();
+        score = 0;
+        document.getElementById('scoreText').textContent = score;
+        answered = { 1: false, 2: false, 3: false, 4: false };
+
+        for (let i = 1; i <= 4; i++) {
+            const feedbackElem = document.getElementById(`feedback-${i}`);
+            feedbackElem.textContent = '';
+            feedbackElem.className = 'feedback-text';
+
+            const cardElem = document.getElementById(`card-${i}`);
+            const options = cardElem.querySelectorAll('.option-btn');
+            options.forEach(btn => {
+                btn.disabled = false;
+                btn.className = 'option-btn';
+            });
+        }
+    }
+</script>
+</body>
+</html>
